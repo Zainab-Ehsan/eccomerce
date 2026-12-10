@@ -1,12 +1,10 @@
-services:
 
+services:
   frontend:
-    build:
-      context: .
-      dockerfile: docker/frontend/Dockerfile
+    image: zainabehsan1/shopsphere-frontend:latest
     container_name: shopsphere-frontend
     ports:
-      - "8085:80"
+      - "8081:80"
     depends_on:
       - backend
     networks:
@@ -14,19 +12,22 @@ services:
     restart: unless-stopped
 
   backend:
-    build:
-      context: .
-      dockerfile: docker/backend/Dockerfile
+    image: zainabehsan1/shopsphere-backend:latest
     container_name: shopsphere-backend
     env_file:
       - .env
     environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
       DB_CONNECTION: mysql
       DB_HOST: database
       DB_PORT: 3306
-      DB_DATABASE: shopsphere
-      DB_USERNAME: shopsphere_user
-      DB_PASSWORD: shopsphere_password
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
     depends_on:
       database:
         condition: service_healthy
@@ -38,17 +39,18 @@ services:
     image: mysql:8.0
     container_name: shopsphere-database
     environment:
-      MYSQL_DATABASE: shopsphere
-      MYSQL_USER: shopsphere_user
-      MYSQL_PASSWORD: shopsphere_password
-      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     volumes:
       - shopsphere-db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_password"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 30s
     networks:
       - shopsphere-network
     restart: unless-stopped

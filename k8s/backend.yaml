@@ -1,0 +1,60 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopsphere-backend
+  namespace: shopsphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shopsphere-backend
+  template:
+    metadata:
+      labels:
+        app: shopsphere-backend
+    spec:
+      containers:
+        - name: backend
+          image: zainabehsan1/shopsphere-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9000
+              name: fastcgi
+          envFrom:
+            - secretRef:
+                name: shopsphere-env
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          readinessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: shopsphere
+spec:
+  type: ClusterIP
+  selector:
+    app: shopsphere-backend
+  ports:
+    - name: fastcgi
+      port: 9000
+      targetPort: 9000
