@@ -22,9 +22,9 @@
         @method('PUT')
 
         <div style="margin-bottom:15px;">
-            <label>Category</label>
+            <label for="category_id">Category</label>
 
-            <select name="category_id" required style="width:100%;padding:10px;">
+            <select id="category_id" name="category_id" required style="width:100%;padding:10px;">
 
                 @foreach($categories as $category)
 
@@ -41,9 +41,10 @@
         </div>
 
         <div style="margin-bottom:15px;">
-            <label>Product Name</label>
+            <label for="name">Product Name</label>
 
             <input type="text"
+                   id="name"
                    name="name"
                    value="{{ old('name', $product->name) }}"
                    required
@@ -51,17 +52,19 @@
         </div>
 
         <div style="margin-bottom:15px;">
-            <label>Description</label>
+            <label for="description">Description</label>
 
-            <textarea name="description"
+            <textarea id="description"
+                      name="description"
                       rows="5"
                       style="width:100%;padding:10px;">{{ old('description', $product->description) }}</textarea>
         </div>
 
         <div style="margin-bottom:15px;">
-            <label>Price</label>
+            <label for="price">Price</label>
 
             <input type="number"
+                   id="price"
                    name="price"
                    value="{{ old('price', $product->price) }}"
                    min="0"
@@ -71,9 +74,10 @@
         </div>
 
         <div style="margin-bottom:15px;">
-            <label>Image URL</label>
+            <label for="image">Image URL</label>
 
             <input type="text"
+                   id="image"
                    name="image"
                    value="{{ old('image', $product->image) }}"
                    style="width:100%;padding:10px;">
@@ -82,9 +86,10 @@
         <div style="display:flex;gap:15px;">
 
             <div style="flex:1;">
-                <label>Quantity</label>
+                <label for="quantity">Quantity</label>
 
                 <input type="number"
+                       id="quantity"
                        name="quantity"
                        value="{{ old('quantity', $product->inventory?->quantity ?? 0) }}"
                        min="0"
@@ -93,9 +98,10 @@
             </div>
 
             <div style="flex:1;">
-                <label>Low Stock Threshold</label>
+                <label for="low_stock_threshold">Low Stock Threshold</label>
 
                 <input type="number"
+                       id="low_stock_threshold"
                        name="low_stock_threshold"
                        value="{{ old('low_stock_threshold', $product->inventory?->low_stock_threshold ?? 5) }}"
                        min="0"

@@ -46,9 +46,10 @@
             @csrf
 
             <div style="margin-bottom: 18px;">
-                <label>Name</label>
+                <label for="name">Name</label>
 
                 <input
+                    id="name"
                     type="text"
                     name="name"
                     value="{{ old('name') }}"
@@ -64,9 +65,10 @@
             </div>
 
             <div style="margin-bottom: 18px;">
-                <label>Email</label>
+                <label for="email">Email</label>
 
                 <input
+                    id="email"
                     type="email"
                     name="email"
                     value="{{ old('email') }}"
@@ -82,9 +84,10 @@
             </div>
 
             <div style="margin-bottom: 18px;">
-                <label>Password</label>
+                <label for="password">Password</label>
 
                 <input
+                    id="password"
                     type="password"
                     name="password"
                     required
@@ -99,9 +102,10 @@
             </div>
 
             <div style="margin-bottom: 22px;">
-                <label>Confirm Password</label>
+                <label for="password_confirmation">Confirm Password</label>
 
                 <input
+                    id="password_confirmation"
                     type="password"
                     name="password_confirmation"
                     required
