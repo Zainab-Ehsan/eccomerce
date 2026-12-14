@@ -14,6 +14,7 @@ spec:
       labels:
         app: shopsphere-backend
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: backend
           image: zainabehsan1/shopsphere-backend:latest
@@ -28,9 +29,11 @@ spec:
             requests:
               memory: "256Mi"
               cpu: "250m"
+              ephemeral-storage: "128Mi"
             limits:
               memory: "512Mi"
               cpu: "500m"
+              ephemeral-storage: "512Mi"
           readinessProbe:
             tcpSocket:
               port: 9000
