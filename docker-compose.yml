@@ -2,9 +2,12 @@
 services:
   frontend:
     image: zainabehsan1/shopsphere-frontend:latest
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
     container_name: shopsphere-frontend
     ports:
-      - "8081:80"
+      - "8089:8080"
     depends_on:
       - backend
     networks:
@@ -13,6 +16,9 @@ services:
 
   backend:
     image: zainabehsan1/shopsphere-backend:latest
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
     container_name: shopsphere-backend
     env_file:
       - .env

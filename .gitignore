@@ -39,3 +39,6 @@ crash.log
 *.ppk
 id_rsa
 id_ed25519
+
+# Local database backups
+shopsphere-mysql-backup.tar.gz

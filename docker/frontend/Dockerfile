@@ -1,20 +1,28 @@
 
-# Nginx Alpine base image
 FROM nginx:alpine
 
-# Update Alpine packages to patched versions
 RUN apk update \
     && apk upgrade --no-cache \
+    && mkdir -p \
+        /tmp/client_temp \
+        /tmp/proxy_temp \
+        /tmp/fastcgi_temp \
+        /tmp/uwsgi_temp \
+        /tmp/scgi_temp \
+    && chown -R nginx:nginx \
+        /var/cache/nginx \
+        /var/log/nginx \
+        /tmp \
     && rm -rf /var/cache/apk/*
 
-# Set working directory
 WORKDIR /var/www/html
 
-# Copy Laravel public assets
-COPY public/ /var/www/html/public/
+COPY --chown=nginx:nginx public/ /var/www/html/public/
 
-# Copy Nginx configuration
-COPY docker/frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/frontend/nginx.conf /etc/nginx/nginx.conf
 
-# Expose HTTP port
-EXPOSE 80
+USER nginx
+
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]
