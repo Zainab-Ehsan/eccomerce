@@ -615,6 +615,7 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
     @stack('styles')
 </head>
 
@@ -628,54 +629,38 @@
             Shop<span>Sphere</span>
         </a>
 
+        <form class="nav-search" action="{{ route('products.index') }}" method="GET" role="search">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search products…" aria-label="Search products">
+            <button type="submit">Search</button>
+        </form>
+
         <div class="nav-links">
 
-            <a href="{{ route('home') }}">
-                Home
-            </a>
+            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('products.index') }}">Products</a>
 
-            <a href="{{ route('products.index') }}">
-                Products
+            <a href="{{ route('cart.index') }}" class="nav-cart">
+                Cart @if(($cartCount ?? 0) > 0)<span class="nav-badge">{{ $cartCount }}</span>@endif
             </a>
 
             @guest
 
-                <a href="{{ route('login') }}">
-                    Login
-                </a>
-
-                <a href="{{ route('register') }}" class="nav-button">
-                    Register
-                </a>
+                <a href="{{ route('login') }}">Login</a>
+                <a href="{{ route('register') }}" class="nav-button">Register</a>
 
             @else
 
-                <span class="nav-user">
-                    Hi, {{ Auth::user()->name }}
-                </span>
+                <a href="{{ route('wishlist.index') }}">Wishlist</a>
+                <a href="{{ route('orders.index') }}">My Orders</a>
+                <a href="{{ route('profile.edit') }}" class="nav-user">Hi, {{ Auth::user()->name }}</a>
 
                 @if(Auth::user()->isAdmin())
-
-                    <a href="{{ route('admin.dashboard') }}">
-                        Admin
-                    </a>
-
-                    <a href="{{ route('admin.products.index') }}">
-                        Manage Products
-                    </a>
-
+                    <a href="{{ route('admin.dashboard') }}">Admin</a>
                 @endif
 
-                <form
-                    action="{{ route('logout') }}"
-                    method="POST"
-                    style="display:inline;"
-                >
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                     @csrf
-
-                    <button type="submit" class="nav-logout">
-                        Logout
-                    </button>
+                    <button type="submit" class="nav-logout">Logout</button>
                 </form>
 
             @endguest
@@ -688,6 +673,7 @@
 
 
 <main>
+    @include('partials.flash')
     @yield('content')
 </main>
 

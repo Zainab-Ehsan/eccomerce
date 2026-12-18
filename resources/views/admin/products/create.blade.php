@@ -32,6 +32,7 @@
 
     <form action="{{ route('admin.products.store') }}"
           method="POST"
+          enctype="multipart/form-data"
           class="product-form">
 
         @csrf
@@ -105,6 +106,30 @@
                     <span class="field-help">
                         Enter a publicly accessible image URL.
                     </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="image_file">…or upload an image</label>
+                    <input type="file" id="image_file" name="image_file" accept="image/png,image/jpeg,image/webp">
+                    <span class="field-help">JPG, PNG or WebP, max 2 MB. An upload overrides the URL.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="sku">SKU</label>
+                    <input type="text" id="sku" name="sku" value="{{ old('sku', $product->sku ?? '') }}" placeholder="e.g. HP-001">
+                </div>
+
+                <div class="form-group">
+                    <label for="compare_at_price">Original price (for sale badge)</label>
+                    <input type="number" step="0.01" min="0" id="compare_at_price" name="compare_at_price" value="{{ old('compare_at_price', $product->compare_at_price ?? '') }}">
+                    <span class="field-help">Must be higher than the price. Leave empty if not on sale.</span>
+                </div>
+
+                <div class="form-group">
+                    <label style="display:flex;gap:8px;align-items:center">
+                        <input type="checkbox" name="is_featured" value="1" style="width:auto" {{ old('is_featured', $product->is_featured ?? false) ? 'checked' : '' }}>
+                        Featured on the home page
+                    </label>
                 </div>
 
             </div>

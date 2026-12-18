@@ -3,78 +3,67 @@
 @section('title', 'Products - ShopSphere')
 
 @section('content')
+<div class="ss-wrap">
 
-<div class="container">
-
-    <div class="section-title">
-        <h2>All Products</h2>
-
-        <span style="color: #6b7280;">
-            {{ $products->total() }} products
-        </span>
+    <div class="ss-head">
+        <div>
+            <h1 class="ss-h1">{{ ! empty($filters['q']) ? 'Results for “' . $filters['q'] . '”' : 'All Products' }}</h1>
+            <p class="ss-sub" style="margin:0">{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</p>
+        </div>
     </div>
 
-    <div class="products-grid">
+    <div class="ss-shop">
 
-        @forelse ($products as $product)
+        <aside class="ss-card ss-filters">
+            <form method="GET" action="{{ route('products.index') }}">
+                <h3>Search</h3>
+                <input class="ss-input" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Keyword">
 
-            <div class="product-card">
+                <h3>Category</h3>
+                <select class="ss-input" name="category">
+                    <option value="">All categories</option>
+                    @foreach($categories as $c)
+                        <option value="{{ $c->slug }}" @selected(($filters['category'] ?? '') === $c->slug)>{{ $c->name }}</option>
+                    @endforeach
+                </select>
 
-                <div class="product-image">
-                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                <h3>Price (Rs.)</h3>
+                <div class="ss-row" style="gap:8px">
+                    <input class="ss-input" type="number" min="0" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min">
+                    <input class="ss-input" type="number" min="0" name="max_price" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max">
                 </div>
 
-                <div class="product-info">
+                <h3>Sort by</h3>
+                <select class="ss-input" name="sort">
+                    @foreach(['newest' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'name' => 'Name A–Z'] as $k => $label)
+                        <option value="{{ $k }}" @selected(($filters['sort'] ?? 'newest') === $k)>{{ $label }}</option>
+                    @endforeach
+                </select>
 
-                    <div class="category">
-                        {{ $product->category->name }}
+                <label class="ss-check" style="margin-top:14px">
+                    <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock'))> In stock only
+                </label>
+
+                <button class="ss-btn ss-btn-block" type="submit">Apply filters</button>
+                <a href="{{ route('products.index') }}" class="ss-link" style="display:block;text-align:center;margin-top:10px">Clear all</a>
+            </form>
+        </aside>
+
+        <div>
+            <div class="ss-products" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                @forelse($products as $product)
+                    @include('partials.product-card', ['product' => $product])
+                @empty
+                    <div class="ss-card ss-empty" style="grid-column:1/-1">
+                        <div class="ico">🔍</div>
+                        <h3>No products found</h3>
+                        <p>Try different keywords or clear the filters.</p>
                     </div>
-
-                    <div class="product-name">
-                        {{ $product->name }}
-                    </div>
-
-                    <div class="product-description">
-                        {{ Str::limit($product->description, 75) }}
-                    </div>
-
-                    <div class="product-bottom">
-
-                        <div class="price">
-                            Rs. {{ number_format($product->price, 2) }}
-                        </div>
-
-                        <div class="stock">
-                            {{ $product->inventory->quantity }} in stock
-                        </div>
-
-                    </div>
-
-                    <div style="margin-top: 15px;">
-                        <a
-                            href="{{ route('products.show', $product) }}"
-                            class="btn"
-                        >
-                            View Product
-                        </a>
-                    </div>
-
-                </div>
-
+                @endforelse
             </div>
 
-        @empty
-
-            <p>No products found.</p>
-
-        @endforelse
-
+            <div style="margin-top:30px">{{ $products->links() }}</div>
+        </div>
     </div>
-
-    <div style="margin-top: 30px;">
-        {{ $products->links() }}
-    </div>
-
 </div>
-
 @endsection

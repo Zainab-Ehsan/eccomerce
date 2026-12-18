@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -42,10 +44,14 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
+            'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
+            'sku' => ['nullable', 'string', 'max:64', Rule::unique('products', 'sku')],
             'image' => ['nullable', 'string', 'max:500'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
         ]);
 
         $product = Product::create([
@@ -54,8 +60,11 @@ class ProductController extends Controller
             'slug' => $this->generateUniqueSlug($validated['name']),
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
-            'image' => $validated['image'] ?? null,
+            'compare_at_price' => $validated['compare_at_price'] ?? null,
+            'sku' => $validated['sku'] ?? null,
+            'image' => $this->resolveImage($request, $validated['image'] ?? null),
             'is_active' => $request->boolean('is_active'),
+            'is_featured' => $request->boolean('is_featured'),
         ]);
 
         $product->inventory()->create([
@@ -101,10 +110,14 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
+            'compare_at_price' => ['nullable', 'numeric', 'gt:price'],
+            'sku' => ['nullable', 'string', 'max:64', Rule::unique('products', 'sku')->ignore($product->id)],
             'image' => ['nullable', 'string', 'max:500'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
         ]);
 
         $slug = $product->name !== $validated['name']
@@ -117,8 +130,11 @@ class ProductController extends Controller
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
-            'image' => $validated['image'] ?? null,
+            'compare_at_price' => $validated['compare_at_price'] ?? null,
+            'sku' => $validated['sku'] ?? null,
+            'image' => $this->resolveImage($request, $validated['image'] ?? null, $product->image),
             'is_active' => $request->boolean('is_active'),
+            'is_featured' => $request->boolean('is_featured'),
         ]);
 
         $product->inventory()->updateOrCreate(
@@ -139,11 +155,37 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
+        $this->deleteUpload($product->image);
         $product->delete();
 
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Product deleted successfully.');
+    }
+
+    /**
+     * Uploaded file wins over the URL field; old uploads are cleaned up.
+     */
+    private function resolveImage(Request $request, ?string $url, ?string $current = null): ?string
+    {
+        if ($request->hasFile('image_file')) {
+            $this->deleteUpload($current);
+
+            return Storage::url($request->file('image_file')->store('products', 'public'));
+        }
+
+        if ($current && $current !== $url) {
+            $this->deleteUpload($current);
+        }
+
+        return $url;
+    }
+
+    private function deleteUpload(?string $path): void
+    {
+        if ($path && str_starts_with($path, '/storage/products/')) {
+            Storage::disk('public')->delete(Str::after($path, '/storage/'));
+        }
     }
 
     /**
@@ -170,7 +212,7 @@ class ProductController extends Controller
                 )
                 ->exists()
         ) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 

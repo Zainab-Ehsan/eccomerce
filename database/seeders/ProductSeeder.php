@@ -25,6 +25,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Smart Watch',
                 'description' => 'Modern smartwatch with fitness tracking and notifications.',
                 'price' => 8499.00,
+                'compare_at' => 9999.00,
                 'quantity' => 15,
             ],
             [
@@ -47,6 +48,7 @@ class ProductSeeder extends Seeder
                 'name' => 'Denim Jacket',
                 'description' => 'Classic denim jacket suitable for casual outfits.',
                 'price' => 4999.00,
+                'compare_at' => 6499.00,
                 'quantity' => 20,
             ],
             [
@@ -80,7 +82,7 @@ class ProductSeeder extends Seeder
             ],
         ];
 
-        foreach ($products as $productData) {
+        foreach ($products as $index => $productData) {
             $category = Category::where('slug', Str::slug($productData['category']))->firstOrFail();
 
             $product = Product::updateOrCreate(
@@ -89,7 +91,10 @@ class ProductSeeder extends Seeder
                     'category_id' => $category->id,
                     'name' => $productData['name'],
                     'description' => $productData['description'],
+                    'sku' => 'SS-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
                     'price' => $productData['price'],
+                    'compare_at_price' => $productData['compare_at'] ?? null,
+                    'is_featured' => $index < 6,
                     'image' => null,
                     'is_active' => true,
                 ]
