@@ -81,6 +81,9 @@
 .ss-filters{position:sticky;top:90px}
 .ss-filters h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--ss-muted);margin:16px 0 8px}
 .ss-filters h3:first-child{margin-top:0}
+.ss-flabel{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ss-muted);margin:16px 0 8px}
+.ss-filters .ss-flabel:first-child{margin-top:0}
+.ss-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* product detail */
 .ss-detail{display:grid;grid-template-columns:1fr 1fr;gap:44px}

@@ -8,8 +8,10 @@
     </div>
 
     <form method="GET" class="ss-actions" style="margin-bottom:16px">
-        <input class="ss-input" style="width:240px" type="search" name="q" value="{{ request('q') }}" placeholder="Order # or customer">
-        <select class="ss-input" style="width:180px" name="status">
+        <label for="order-q" class="ss-sr">Order number or customer</label>
+        <input id="order-q" class="ss-input" style="width:240px" type="search" name="q" value="{{ request('q') }}" placeholder="Order # or customer">
+        <label for="order-status" class="ss-sr">Status</label>
+        <select id="order-status" class="ss-input" style="width:180px" name="status">
             <option value="">All statuses</option>
             @foreach(\App\Models\Order::STATUSES as $s)<option value="{{ $s }}" @selected($status === $s)>{{ ucfirst($s) }}</option>@endforeach
         </select>

@@ -79,7 +79,8 @@
                 @else
                     <form action="{{ route('cart.coupon.apply') }}" method="POST" class="ss-qty">
                         @csrf
-                        <input class="ss-input" type="text" name="code" placeholder="Enter code" style="width:auto;flex:1" required>
+                        <label for="coupon-code" class="ss-sr">Coupon code</label>
+                        <input id="coupon-code" class="ss-input" type="text" name="code" placeholder="Enter code" style="width:auto;flex:1" required>
                         <button class="ss-btn ss-btn-dark" type="submit">Apply</button>
                     </form>
                 @endif

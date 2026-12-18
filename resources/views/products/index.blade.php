@@ -16,25 +16,27 @@
 
         <aside class="ss-card ss-filters">
             <form method="GET" action="{{ route('products.index') }}">
-                <h3>Search</h3>
-                <input class="ss-input" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Keyword">
+                <label class="ss-flabel" for="f-q">Search</label>
+                <input id="f-q" class="ss-input" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Keyword">
 
-                <h3>Category</h3>
-                <select class="ss-input" name="category">
+                <label class="ss-flabel" for="f-category">Category</label>
+                <select id="f-category" class="ss-input" name="category">
                     <option value="">All categories</option>
                     @foreach($categories as $c)
                         <option value="{{ $c->slug }}" @selected(($filters['category'] ?? '') === $c->slug)>{{ $c->name }}</option>
                     @endforeach
                 </select>
 
-                <h3>Price (Rs.)</h3>
-                <div class="ss-row" style="gap:8px">
-                    <input class="ss-input" type="number" min="0" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min">
-                    <input class="ss-input" type="number" min="0" name="max_price" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max">
+                <span class="ss-flabel" id="f-price-label">Price (Rs.)</span>
+                <div class="ss-row" style="gap:8px" role="group" aria-labelledby="f-price-label">
+                    <label for="f-min" class="ss-sr">Minimum price</label>
+                    <input id="f-min" class="ss-input" type="number" min="0" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min">
+                    <label for="f-max" class="ss-sr">Maximum price</label>
+                    <input id="f-max" class="ss-input" type="number" min="0" name="max_price" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max">
                 </div>
 
-                <h3>Sort by</h3>
-                <select class="ss-input" name="sort">
+                <label class="ss-flabel" for="f-sort">Sort by</label>
+                <select id="f-sort" class="ss-input" name="sort">
                     @foreach(['newest' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'name' => 'Name A–Z'] as $k => $label)
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'newest') === $k)>{{ $label }}</option>
                     @endforeach
