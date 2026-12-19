@@ -12,13 +12,15 @@ on:
 
 jobs:
   test:
-    name: Laravel Tests
+    name: Laravel Tests and Docker Build
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout repository
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      # Step 2: Setup PHP
       - name: Setup PHP
         uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # 2.40.0
         with:
@@ -26,19 +28,33 @@ jobs:
           extensions: mbstring, xml, bcmath, sqlite3
           coverage: none
 
+      # Step 3: Copy environment file
       - name: Copy environment file
         run: cp .env.example .env
 
+      # Step 4: Install Composer dependencies
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      # Step 5: Generate application key
       - name: Generate application key
         run: php artisan key:generate
 
+      # Step 6: Prepare SQLite database
       - name: Prepare SQLite database
         run: |
           touch database/database.sqlite
           php artisan migrate --force
 
+      # Step 7: Run PHPUnit tests
       - name: Run PHPUnit tests
         run: php artisan test
+
+      # Step 8: Setup Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      # Step 9: Build Backend and Frontend Images
+      - name: Build Docker Images
+        run: |
+          docker compose -f docker-compose.yml build backend frontend
