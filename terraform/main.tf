@@ -128,7 +128,9 @@ resource "aws_instance" "shopsphere_server" {
   subnet_id                   = aws_subnet.shopsphere_public_subnet.id
   vpc_security_group_ids      = [aws_security_group.shopsphere_sg.id]
   key_name                    = aws_key_pair.shopsphere_key.key_name
-  associate_public_ip_address = true
+  # No auto-assigned public IP: the server is reached through the Elastic IP
+  # below, which is explicit, stable across stop/start, and easy to audit.
+  associate_public_ip_address = false
 
   root_block_device {
     volume_size           = 8
@@ -142,4 +144,18 @@ resource "aws_instance" "shopsphere_server" {
     Project = var.project_name
     OS      = "Ubuntu 24.04 LTS"
   }
+}
+
+# Elastic IP: the one deliberate public entry point (web on 8081, SSH from the
+# allowed CIDR only; both are controlled by the security group above).
+resource "aws_eip" "shopsphere_eip" {
+  domain   = "vpc"
+  instance = aws_instance.shopsphere_server.id
+
+  tags = {
+    Name    = "shopsphere-eip"
+    Project = var.project_name
+  }
+
+  depends_on = [aws_internet_gateway.shopsphere_igw]
 }
